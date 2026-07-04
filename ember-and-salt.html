@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Salt — Wood-Fire Coastal Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal: #1a1714;
+    --charcoal-deep: #121010;
+    --panel: #221e1a;
+    --ember: #c1440e;
+    --ember-glow: #e8783f;
+    --salt: #ede7da;
+    --salt-dim: #b8b0a0;
+    --driftwood: #9a8563;
+    --teal: #2d4a47;
+    --teal-light: #3d605c;
+    --line: rgba(237,231,218,0.14);
+    --ok: #6fae85;
+    --err: #d16a5f;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--charcoal); color:var(--salt);
+    font-family:'Inter', sans-serif; font-size:16px; line-height:1.6;
+  }
+  h1,h2,h3,.display{ font-family:'Fraunces', serif; font-weight:500; letter-spacing:-0.01em; margin:0; }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em; }
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; }
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 32px; }
+  section{ position:relative; }
+  .hidden{ display:none !important; }
+
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    padding:22px 32px; display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(to bottom, rgba(18,16,16,0.9), transparent);
+  }
+  .logo{ font-family:'Fraunces', serif; font-style:italic; font-weight:500; font-size:1.3rem; }
+  nav ul{ list-style:none; display:flex; gap:34px; margin:0; padding:0; }
+  nav a{ text-decoration:none; font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--salt-dim); transition:color .25s ease; cursor:pointer; }
+  nav a:hover, nav a:focus-visible{ color:var(--ember-glow); }
+  .nav-cta{ border:1px solid var(--driftwood); border-radius:2px; padding:8px 18px; font-size:0.8rem; cursor:pointer; background:none; color:var(--salt); }
+  .nav-cta:hover{ border-color:var(--ember-glow); color:var(--ember-glow); }
+
+  .hero{ height:100svh; min-height:600px; display:flex; align-items:flex-end; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 100%, #2a1e15 0%, var(--charcoal-deep) 65%); }
+  #embers{ position:absolute; inset:0; width:100%; height:100%; }
+  .hero-inner{ position:relative; z-index:2; width:100%; padding:0 32px 90px; max-width:1120px; margin:0 auto; }
+  .eyebrow{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.22em; color:var(--ember-glow); margin-bottom:22px; display:block; }
+  .hero h1{ font-size:clamp(3rem, 8vw, 6.6rem); line-height:0.94; color:var(--salt); }
+  .hero h1 em{ color:var(--ember-glow); font-style:italic; }
+  .hero-sub{ max-width:460px; margin-top:26px; color:var(--salt-dim); font-size:1.05rem; }
+  .hero-meta{ display:flex; gap:40px; margin-top:40px; flex-wrap:wrap; }
+  .hero-meta div{ font-size:0.82rem; color:var(--driftwood); }
+  .hero-meta strong{ display:block; color:var(--salt); font-family:'Fraunces', serif; font-size:1.35rem; font-weight:500; margin-bottom:2px; }
+
+  .flame-divider{ display:block; width:100%; height:34px; }
+  .flame-divider path{ fill:none; stroke:var(--ember); stroke-width:1.4; opacity:0.65; }
+
+  .philosophy{ padding:120px 0 100px; }
+  .phil-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:70px; align-items:start; }
+  .tag{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.18em; color:var(--ember-glow); display:block; margin-bottom:18px; }
+  .phil-grid h2{ font-size:clamp(1.9rem, 3.4vw, 2.7rem); line-height:1.15; }
+  .phil-grid h2 em{ font-style:italic; color:var(--driftwood); }
+  .phil-body p{ color:var(--salt-dim); font-size:1.02rem; max-width:52ch; }
+  .phil-body p + p{ margin-top:16px; }
+
+  .menu{ background:var(--panel); padding:110px 0 120px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .menu-head{ text-align:center; margin-bottom:60px; }
+  .menu-head h2{ font-size:clamp(2.2rem,4vw,3.2rem); margin-top:14px; }
+  .menu-cols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:50px; }
+  .menu-cat h3{ font-style:italic; font-size:1.35rem; color:var(--ember-glow); margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .dish{ display:flex; gap:14px; margin-bottom:24px; }
+  .dish-photo{ width:72px; height:72px; border-radius:4px; object-fit:cover; flex-shrink:0; background:var(--charcoal-deep); border:1px solid var(--line); }
+  .dish-photo.empty{ display:flex; align-items:center; justify-content:center; color:var(--driftwood); font-size:0.65rem; text-align:center; }
+  .dish-info{ flex:1; min-width:0; }
+  .dish-top{ display:flex; align-items:baseline; gap:8px; }
+  .dish-name{ font-size:1.02rem; color:var(--salt); }
+  .dish-leader{ flex:1; border-bottom:1px dotted var(--line); position:relative; top:-5px; min-width:16px; }
+  .dish-price{ font-size:0.95rem; color:var(--driftwood); white-space:nowrap; }
+  .dish-desc{ font-size:0.84rem; color:var(--driftwood); margin-top:4px; }
+  .menu-empty{ text-align:center; color:var(--driftwood); font-style:italic; padding:40px 0; }
+
+  .visit{ background:var(--teal); padding:100px 0; }
+  .visit-grid{ display:grid; grid-template-columns:1fr 1fr; gap:70px; }
+  .visit h2{ font-size:clamp(2rem,3.6vw,2.8rem); margin-bottom:28px; color:var(--salt); }
+  .visit-block + .visit-block{ margin-top:30px; }
+  .label{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.14em; color:#cfe0dd; margin-bottom:8px; display:block; }
+  .val{ font-size:1.05rem; color:var(--salt); }
+  .val div{ display:flex; justify-content:space-between; max-width:320px; padding:4px 0; border-bottom:1px solid rgba(237,231,218,0.1); }
+  .form-box{ background:rgba(18,16,16,0.35); border:1px solid rgba(237,231,218,0.18); border-radius:4px; padding:36px; }
+  .form-box h3{ font-style:italic; font-size:1.4rem; margin-bottom:18px; color:var(--salt); }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field.full{ grid-column:1/-1; }
+  .field label{ font-size:0.76rem; text-transform:uppercase; letter-spacing:0.06em; color:#cfe0dd; }
+  .field input, .field select, .field textarea{
+    background:rgba(18,16,16,0.5); border:1px solid rgba(237,231,218,0.2); color:var(--salt);
+    padding:10px 12px; border-radius:3px; font-family:inherit; font-size:0.92rem;
+  }
+  .field textarea{ resize:vertical; min-height:70px; }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:2px solid var(--ember-glow); outline-offset:1px; }
+  .btn{ display:inline-block; background:var(--ember); color:var(--salt); text-decoration:none; padding:13px 28px; border-radius:2px;
+    font-size:0.85rem; letter-spacing:0.06em; text-transform:uppercase; border:1px solid var(--ember); transition:all .25s ease; cursor:pointer; font-weight:500; }
+  .btn:hover, .btn:focus-visible{ background:transparent; color:var(--ember-glow); border-color:var(--ember-glow); }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .btn-outline{ background:transparent; border-color:var(--driftwood); color:var(--salt); }
+  .btn-outline:hover{ border-color:var(--salt); }
+  .btn-small{ padding:7px 14px; font-size:0.75rem; }
+  .btn-danger{ background:var(--err); border-color:var(--err); }
+  .btn-danger:hover{ background:transparent; color:var(--err); border-color:var(--err); }
+  .form-note{ font-size:0.82rem; margin-top:14px; padding:10px 12px; border-radius:3px; display:none; }
+  .form-note.show{ display:block; }
+  .form-note.ok{ background:rgba(111,174,133,0.15); color:var(--ok); border:1px solid rgba(111,174,133,0.3); }
+  .form-note.err{ background:rgba(209,106,95,0.15); color:var(--err); border:1px solid rgba(209,106,95,0.3); }
+
+  .contact-section{ padding:100px 0; background:var(--panel); border-top:1px solid var(--line); }
+  .contact-grid{ display:grid; grid-template-columns:0.8fr 1.2fr; gap:60px; }
+
+  footer{ background:var(--charcoal-deep); padding:60px 0 34px; border-top:1px solid var(--line); }
+  .foot-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px; margin-bottom:40px; }
+  .foot-grid .logo{ font-size:1.5rem; margin-bottom:10px; }
+  .foot-grid p{ color:var(--driftwood); font-size:0.88rem; max-width:280px; }
+  .foot-links{ display:flex; gap:60px; flex-wrap:wrap; }
+  .foot-col span{ display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--driftwood); margin-bottom:14px; }
+  .foot-col a{ display:block; text-decoration:none; color:var(--salt-dim); font-size:0.9rem; margin-bottom:9px; background:none; border:none; padding:0; cursor:pointer; }
+  .foot-col a:hover{ color:var(--ember-glow); }
+  .foot-bottom{ text-align:center; font-size:0.78rem; color:var(--driftwood); padding-top:26px; border-top:1px solid var(--line); }
+
+  @media (max-width: 860px){
+    .phil-grid, .menu-cols, .visit-grid, .contact-grid, .form-row{ grid-template-columns:1fr; }
+    nav ul{ display:none; }
+  }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  ::selection{ background:var(--ember); color:var(--salt); }
+
+  /* ================= ADMIN VIEW ================= */
+  #adminView{ min-height:100vh; background:var(--charcoal); padding:0; }
+  .admin-gate{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .gate-box{ max-width:360px; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:40px; text-align:center; }
+  .gate-box h2{ font-size:1.6rem; margin-bottom:8px; }
+  .gate-box p{ color:var(--driftwood); font-size:0.9rem; margin-bottom:24px; }
+  .gate-box input{ width:100%; margin-bottom:14px; background:var(--charcoal-deep); border:1px solid var(--line); color:var(--salt); padding:11px 14px; border-radius:3px; font-family:inherit; }
+  .admin-bar{ display:flex; align-items:center; justify-content:space-between; padding:18px 32px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--charcoal); z-index:10; }
+  .admin-tabs{ display:flex; gap:6px; padding:20px 32px 0; flex-wrap:wrap; }
+  .admin-tab{ background:none; border:1px solid var(--line); color:var(--salt-dim); padding:9px 18px; border-radius:3px 3px 0 0; cursor:pointer; font-size:0.85rem; }
+  .admin-tab.active{ background:var(--panel); color:var(--ember-glow); border-bottom:1px solid var(--panel); position:relative; top:1px; }
+  .admin-content{ padding:30px 32px 80px; max-width:1000px; margin:0 auto; }
+  .admin-panel{ display:none; }
+  .admin-panel.active{ display:block; }
+  .admin-toolbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+  .dish-admin-row{ display:flex; gap:16px; align-items:center; padding:14px; border:1px solid var(--line); border-radius:5px; margin-bottom:12px; background:var(--panel); }
+  .dish-admin-row img.thumb{ width:56px; height:56px; object-fit:cover; border-radius:4px; background:var(--charcoal-deep); }
+  .dish-admin-row .thumb-empty{ width:56px; height:56px; border-radius:4px; background:var(--charcoal-deep); display:flex; align-items:center; justify-content:center; color:var(--driftwood); font-size:0.6rem; text-align:center; flex-shrink:0; }
+  .dish-admin-info{ flex:1; min-width:0; }
+  .dish-admin-info .n{ font-weight:600; }
+  .dish-admin-info .c{ font-size:0.78rem; color:var(--driftwood); }
+  .dish-admin-actions{ display:flex; gap:8px; flex-shrink:0; }
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .modal{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:32px; max-width:480px; width:100%; max-height:88vh; overflow-y:auto; }
+  .modal h3{ margin-bottom:20px; font-size:1.3rem; }
+  .modal .field{ margin-bottom:14px; }
+  .img-preview{ width:100%; height:140px; object-fit:cover; border-radius:4px; margin-top:10px; background:var(--charcoal-deep); }
+  .modal-actions{ display:flex; gap:10px; margin-top:20px; justify-content:flex-end; }
+  table.admin-table{ width:100%; border-collapse:collapse; }
+  table.admin-table th, table.admin-table td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:0.88rem; }
+  table.admin-table th{ color:var(--driftwood); text-transform:uppercase; font-size:0.72rem; letter-spacing:0.06em; }
+  .empty-state{ text-align:center; color:var(--driftwood); padding:50px 0; font-style:italic; }
+  .loading-text{ color:var(--driftwood); font-style:italic; padding:20px 0; }
+  .link-btn{ background:none; border:none; color:var(--driftwood); cursor:pointer; text-decoration:underline; font-size:inherit; font-family:inherit; padding:0; }
+  .link-btn:hover{ color:var(--salt); }
+  .storage-toast{ position:fixed; bottom:18px; left:18px; z-index:300; background:var(--panel); border:1px solid var(--line);
+    color:var(--salt-dim); font-size:0.78rem; padding:12px 16px; border-radius:5px; max-width:280px; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+
+<div id="customerView">
+
+  <header>
+    <div class="logo" id="navLogo">Ember & Salt</div>
+    <nav>
+      <ul>
+        <li><a href="#philosophy">Philosophy</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#visit">Reserve</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="nav-cta" id="goAdmin">Staff</button>
+  </header>
+
+  <section class="hero">
+    <canvas id="embers"></canvas>
+    <div class="hero-inner">
+      <span class="eyebrow" id="heroEyebrow">Wood-fire kitchen · Est. 2016</span>
+      <h1 id="heroTitle">Cooked over<br><em>live fire</em>, six<br>miles from the tide.</h1>
+      <p class="hero-sub" id="heroSub">Ember & Salt is a single oak-fired hearth, a short list of what the boats brought in that morning, and no shortcuts in between.</p>
+      <div class="hero-meta">
+        <div><strong id="metaHours">Tue–Sun</strong><span id="metaHoursSub">5:00pm – 11:00pm</span></div>
+        <div><strong id="metaAddr">18 Harbor Row</strong><span id="metaAddrSub">Port Isley</span></div>
+        <div><strong>One hearth</strong>No fryer, no freezer</div>
+      </div>
+    </div>
+  </section>
+
+  <svg class="flame-divider" viewBox="0 0 1120 34" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,17 C 60,4 100,30 160,17 C 220,4 260,30 320,17 C 380,4 420,30 480,17 C 540,4 580,30 640,17 C 700,4 740,30 800,17 C 860,4 900,30 960,17 C 1020,4 1060,30 1120,17"/>
+  </svg>
+
+  <section class="philosophy" id="philosophy">
+    <div class="wrap phil-grid">
+      <div>
+        <span class="tag">The Approach</span>
+        <h2>One fire.<br><em>No dial to turn it down.</em></h2>
+      </div>
+      <div class="phil-body">
+        <p>There's no gas line in this kitchen. Every dish that leaves it — the bread, the whole fish, the charred leeks, the short rib — passes over the same bed of oak and grapevine coals, moved closer or further from the heat by hand.</p>
+        <p>It's a slower way to cook, and it means the menu bends to what the coals and the tide allow. We think that's the point.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu" id="menu">
+    <div class="wrap">
+      <div class="menu-head">
+        <span class="tag">This Week's Fire</span>
+        <h2>The Menu</h2>
+      </div>
+      <div id="menuContainer" class="menu-cols">
+        <p class="loading-text">Loading the menu…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="wrap visit-grid">
+      <div>
+        <h2>Come sit by<br>the fire.</h2>
+        <div class="visit-block">
+          <span class="label">Hours</span>
+          <div class="val" id="hoursBlock">
+            <div><span>Tue – Thu</span><span>5:00pm – 10:00pm</span></div>
+            <div><span>Fri – Sat</span><span>5:00pm – 11:00pm</span></div>
+            <div><span>Sun</span><span>5:00pm – 9:00pm</span></div>
+            <div><span>Mon</span><span>Closed</span></div>
+          </div>
+        </div>
+        <div class="visit-block">
+          <span class="label">Location</span>
+          <div class="val" id="addrBlock">18 Harbor Row, Port Isley</div>
+        </div>
+        <div class="visit-block">
+          <span class="label">Contact</span>
+          <div class="val" id="phoneBlock">(207) 555-0148</div>
+        </div>
+      </div>
+      <div class="form-box">
+        <h3>Reserve a table</h3>
+        <form id="reserveForm">
+          <div class="form-row">
+            <div class="field"><label for="rName">Name</label><input id="rName" required></div>
+            <div class="field"><label for="rPhone">Phone</label><input id="rPhone" type="tel" required></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="rDate">Date</label><input id="rDate" type="date" required></div>
+            <div class="field"><label for="rTime">Time</label><input id="rTime" type="time" required></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="rParty">Party size</label>
+              <select id="rParty" required>
+                <option value="">Select</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+                <option>5</option><option>6</option><option>7+</option>
+              </select>
+            </div>
+            <div class="field"><label for="rEmail">Email (optional)</label><input id="rEmail" type="email"></div>
+          </div>
+          <div class="field full" style="margin-bottom:14px;"><label for="rNotes">Notes (optional)</label><textarea id="rNotes" placeholder="Allergies, special occasions, etc."></textarea></div>
+          <button type="submit" class="btn" id="rSubmitBtn">Request Reservation</button>
+          <div class="form-note" id="rNote"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <span class="tag">Get in Touch</span>
+        <h2 style="font-size:clamp(1.9rem,3.4vw,2.5rem);">Questions,<br><em style="font-style:italic; color:var(--driftwood);">private events,</em><br>press.</h2>
+      </div>
+      <div class="form-box" style="background:var(--charcoal-deep); border-color:var(--line);">
+        <h3>Send a message</h3>
+        <form id="contactForm">
+          <div class="form-row">
+            <div class="field"><label for="cName">Name</label><input id="cName" required></div>
+            <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" required></div>
+          </div>
+          <div class="field full" style="margin-bottom:14px;"><label for="cMsg">Message</label><textarea id="cMsg" required></textarea></div>
+          <button type="submit" class="btn" id="cSubmitBtn">Send Message</button>
+          <div class="form-note" id="cNote"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="logo" id="footLogo">Ember & Salt</div>
+          <p>A wood-fire kitchen on the water, cooking what the boats and the coals allow.</p>
+        </div>
+        <div class="foot-links">
+          <div class="foot-col">
+            <span>Visit</span>
+            <a href="#visit">Hours & Location</a>
+            <a href="#contact">Contact</a>
+          </div>
+          <div class="foot-col">
+            <span>Explore</span>
+            <a href="#philosophy">Our Philosophy</a>
+            <a href="#menu">This Week's Menu</a>
+          </div>
+          <div class="foot-col">
+            <span>Team</span>
+            <button id="footAdminLink">Staff Login</button>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">© 2026 Ember & Salt · 18 Harbor Row, Port Isley</div>
+    </div>
+  </footer>
+</div>
+
+<div id="adminView" class="hidden">
+
+  <div id="adminGate" class="admin-gate">
+    <div class="gate-box">
+      <div id="gateLoading"><p style="color:var(--driftwood);">Checking staff access…</p></div>
+
+      <div id="gateSetup" class="hidden">
+        <h2>Set Up Staff Access</h2>
+        <p>No staff passcode exists yet. Choose one to protect the admin dashboard — anyone who has it can edit the menu and view reservations, so keep it private.</p>
+        <input type="password" id="setupPass" placeholder="New passcode (min 6 characters)">
+        <input type="password" id="setupPassConfirm" placeholder="Confirm passcode">
+        <div class="form-note" id="setupError"></div>
+        <button class="btn" style="width:100%; margin-top:4px;" id="setupSubmit">Create Passcode</button>
+        <p style="margin-top:18px; font-size:0.78rem;"><button id="backToSiteFromSetup" class="link-btn">← Back to site</button></p>
+      </div>
+
+      <div id="gateLogin" class="hidden">
+        <h2>Staff Access</h2>
+        <p>Enter the staff passcode to manage the menu, reservations, and messages.</p>
+        <input type="password" id="gatePass" placeholder="Passcode">
+        <div class="form-note" id="gateError"></div>
+        <button class="btn" style="width:100%; margin-top:4px;" id="gateSubmit">Enter</button>
+        <p style="margin-top:18px; font-size:0.78rem;"><button id="backToSiteFromGate" class="link-btn">← Back to site</button></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminDashboard" class="hidden">
+    <div class="admin-bar">
+      <div class="logo">Ember & Salt <span style="font-size:0.7rem; color:var(--driftwood); font-family:'Inter';">/ staff</span></div>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-outline btn-small" id="viewSiteBtn">View Site</button>
+        <button class="btn btn-outline btn-small" id="logoutBtn">Log Out</button>
+      </div>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="dishes">Menu</button>
+      <button class="admin-tab" data-tab="reservations">Reservations</button>
+      <button class="admin-tab" data-tab="messages">Messages</button>
+      <button class="admin-tab" data-tab="settings">Restaurant Info</button>
+    </div>
+    <div class="admin-content">
+
+      <div class="admin-panel active" id="panel-dishes">
+        <div class="admin-toolbar">
+          <h2 style="font-size:1.4rem;">Menu Items</h2>
+          <button class="btn btn-small" id="addDishBtn">+ Add Dish</button>
+        </div>
+        <div id="dishAdminList"><p class="loading-text">Loading…</p></div>
+      </div>
+
+      <div class="admin-panel" id="panel-reservations">
+        <h2 style="font-size:1.4rem; margin-bottom:20px;">Reservations</h2>
+        <div id="reservationsList"><p class="loading-text">Loading…</p></div>
+      </div>
+
+      <div class="admin-panel" id="panel-messages">
+        <h2 style="font-size:1.4rem; margin-bottom:20px;">Messages</h2>
+        <div id="messagesList"><p class="loading-text">Loading…</p></div>
+      </div>
+
+      <div class="admin-panel" id="panel-settings">
+        <h2 style="font-size:1.4rem; margin-bottom:20px;">Restaurant Info</h2>
+        <div class="form-box" style="max-width:520px; padding:28px;">
+          <div class="field" style="margin-bottom:14px;"><label>Restaurant Name</label><input id="sName"></div>
+          <div class="field" style="margin-bottom:14px;"><label>Eyebrow / tagline label</label><input id="sEyebrow"></div>
+          <div class="field" style="margin-bottom:14px;"><label>Hero subtext</label><textarea id="sSub"></textarea></div>
+          <div class="form-row">
+            <div class="field"><label>Hours summary</label><input id="sHours" placeholder="e.g. Tue–Sun"></div>
+            <div class="field"><label>Hours detail</label><input id="sHoursSub" placeholder="e.g. 5pm – 11pm"></div>
+          </div>
+          <div class="field" style="margin-bottom:14px;"><label>Address</label><input id="sAddr"></div>
+          <div class="field" style="margin-bottom:14px;"><label>Phone</label><input id="sPhone"></div>
+          <button class="btn" id="saveSettingsBtn">Save Changes</button>
+          <div class="form-note" id="settingsNote"></div>
+        </div>
+
+        <div class="form-box" style="max-width:520px; padding:28px; margin-top:24px;">
+          <h3 style="font-style:italic; font-size:1.2rem; margin-bottom:16px;">Change Staff Passcode</h3>
+          <div class="field" style="margin-bottom:14px;"><label>Current passcode</label><input type="password" id="curPass"></div>
+          <div class="field" style="margin-bottom:14px;"><label>New passcode (min 6 characters)</label><input type="password" id="newPass"></div>
+          <div class="field" style="margin-bottom:14px;"><label>Confirm new passcode</label><input type="password" id="newPassConfirm"></div>
+          <button class="btn btn-outline" id="changePassBtn">Update Passcode</button>
+          <div class="form-note" id="passNote"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="dishModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="dishModalTitle">Add Dish</h3>
+    <div class="field"><label>Name</label><input id="dName"></div>
+    <div class="field"><label>Category</label><input id="dCategory" placeholder="e.g. From the Hearth"></div>
+    <div class="field"><label>Price</label><input id="dPrice" placeholder="e.g. 32"></div>
+    <div class="field"><label>Description (optional)</label><textarea id="dDesc"></textarea></div>
+    <div class="field">
+      <label>Photo</label>
+      <input type="file" id="dPhotoInput" accept="image/*">
+      <img id="dPhotoPreview" class="img-preview hidden">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-small" id="dishModalCancel">Cancel</button>
+      <button class="btn btn-small" id="dishModalSave">Save Dish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  const $ = id => document.getElementById(id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+  // In-memory fallback store, used only if window.storage isn't available
+  // (e.g. the file was opened outside Claude.ai). Data in this fallback
+  // does not survive a page reload.
+  const memStore = { shared: {}, personal: {} };
+  let usingFallback = false;
+
+  async function storageGet(key, shared){
+    if(window.storage && typeof window.storage.get === 'function'){
+      try{
+        const r = await window.storage.get(key, shared);
+        return r ? JSON.parse(r.value) : null;
+      }catch(e){ return null; }
+    }
+    usingFallback = true;
+    const bucket = shared ? memStore.shared : memStore.personal;
+    return bucket[key] !== undefined ? JSON.parse(JSON.stringify(bucket[key])) : null;
+  }
+  async function storageSet(key, value, shared){
+    if(window.storage && typeof window.storage.set === 'function'){
+      try{
+        const r = await window.storage.set(key, JSON.stringify(value), shared);
+        return !!r;
+      }catch(e){ console.error('storage set failed', e); return false; }
+    }
+    usingFallback = true;
+    const bucket = shared ? memStore.shared : memStore.personal;
+    bucket[key] = value;
+    return true;
+  }
+
+  async function sha256(str){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  function maybeShowStorageNotice(){
+    if(!usingFallback || $('storageToast')) return;
+    const el = document.createElement('div');
+    el.className = 'storage-toast';
+    el.id = 'storageToast';
+    el.textContent = "Preview mode: persistent storage isn't available here, so changes will only last for this browser session.";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+  }
+
+  const DEFAULT_INFO = {
+    name:'Ember & Salt',
+    eyebrow:'Wood-fire kitchen · Est. 2016',
+    sub:"Ember & Salt is a single oak-fired hearth, a short list of what the boats brought in that morning, and no shortcuts in between.",
+    hours:'Tue–Sun', hoursSub:'5:00pm – 11:00pm',
+    address:'18 Harbor Row, Port Isley', phone:'(207) 555-0148'
+  };
+  const DEFAULT_DISHES = [
+    {id:uid(), category:'To Start', name:'Charred sourdough, cultured butter', price:'9', desc:'Baked at the mouth of the hearth', image:''},
+    {id:uid(), category:'To Start', name:'Smoked mussels, lemon, chili oil', price:'14', desc:'Local, sold by the pot', image:''},
+    {id:uid(), category:'From the Hearth', name:'Whole grilled bass, salsa verde', price:'32', desc:"Market catch, ask what's running", image:''},
+    {id:uid(), category:'From the Hearth', name:'Oak-fired short rib, bone marrow jus', price:'36', desc:'', image:''},
+    {id:uid(), category:'To Finish', name:'Burnt honey custard, sea salt', price:'11', desc:'', image:''},
+    {id:uid(), category:'At the Bar', name:'Smoked negroni', price:'15', desc:'', image:''}
+  ];
+
+  async function loadInfo(){
+    let info = await storageGet('restaurant-info', true);
+    if(!info) info = DEFAULT_INFO;
+    $('navLogo').textContent = info.name;
+    $('footLogo').textContent = info.name;
+    $('heroEyebrow').textContent = info.eyebrow;
+    $('heroSub').textContent = info.sub;
+    $('metaHours').textContent = info.hours;
+    $('metaHoursSub').textContent = info.hoursSub;
+    $('metaAddr').textContent = info.address.split(',')[0];
+    $('metaAddrSub').textContent = info.address.split(',').slice(1).join(',').trim();
+    $('addrBlock').textContent = info.address;
+    $('phoneBlock').textContent = info.phone;
+    return info;
+  }
+
+  async function loadDishesForCustomer(){
+    let dishes = await storageGet('dishes', true);
+    if(!dishes){ dishes = DEFAULT_DISHES; await storageSet('dishes', dishes, true); }
+    const container = $('menuContainer');
+    container.innerHTML = '';
+    if(dishes.length === 0){
+      container.innerHTML = '<p class="menu-empty">The kitchen is updating the menu — check back shortly.</p>';
+      return;
+    }
+    const byCat = {};
+    dishes.forEach(d => { (byCat[d.category || 'Menu'] = byCat[d.category || 'Menu'] || []).push(d); });
+    Object.keys(byCat).forEach(cat => {
+      const catDiv = document.createElement('div');
+      catDiv.className = 'menu-cat';
+      const h3 = document.createElement('h3'); h3.textContent = cat;
+      catDiv.appendChild(h3);
+      byCat[cat].forEach(d => {
+        const row = document.createElement('div'); row.className = 'dish';
+        const photo = document.createElement(d.image ? 'img' : 'div');
+        photo.className = 'dish-photo' + (d.image ? '' : ' empty');
+        if(d.image) photo.src = d.image; else photo.textContent = 'No photo';
+        row.appendChild(photo);
+        const info = document.createElement('div'); info.className = 'dish-info';
+        info.innerHTML = `<div class="dish-top"><span class="dish-name">${escapeHtml(d.name)}</span><span class="dish-leader"></span><span class="dish-price mono">${escapeHtml(d.price)}</span></div>` +
+          (d.desc ? `<div class="dish-desc">${escapeHtml(d.desc)}</div>` : '');
+        row.appendChild(info);
+        catDiv.appendChild(row);
+      });
+      container.appendChild(catDiv);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  $('reserveForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('rSubmitBtn'); const note = $('rNote');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    const entry = {
+      id: uid(), name: $('rName').value, phone: $('rPhone').value, email: $('rEmail').value,
+      date: $('rDate').value, time: $('rTime').value, party: $('rParty').value,
+      notes: $('rNotes').value, createdAt: new Date().toISOString()
+    };
+    const list = (await storageGet('reservations', true)) || [];
+    list.unshift(entry);
+    const ok = await storageSet('reservations', list, true);
+    btn.disabled = false; btn.textContent = 'Request Reservation';
+    note.className = 'form-note show ' + (ok ? 'ok' : 'err');
+    note.textContent = ok
+      ? "Request received — we'll confirm by phone or email shortly."
+      : "Something went wrong sending your request. Please try again or call us directly.";
+    if(ok) e.target.reset();
+  });
+
+  $('contactForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('cSubmitBtn'); const note = $('cNote');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    const entry = { id: uid(), name: $('cName').value, email: $('cEmail').value, message: $('cMsg').value, createdAt: new Date().toISOString() };
+    const list = (await storageGet('messages', true)) || [];
+    list.unshift(entry);
+    const ok = await storageSet('messages', list, true);
+    btn.disabled = false; btn.textContent = 'Send Message';
+    note.className = 'form-note show ' + (ok ? 'ok' : 'err');
+    note.textContent = ok ? "Message sent — we'll get back to you soon." : "Couldn't send your message. Please try again.";
+    if(ok) e.target.reset();
+  });
+
+  function showCustomer(){
+    $('customerView').classList.remove('hidden');
+    $('adminView').classList.add('hidden');
+    location.hash = '';
+  }
+
+  async function openAdminGate(){
+    $('customerView').classList.add('hidden');
+    $('adminView').classList.remove('hidden');
+    $('adminGate').classList.remove('hidden');
+    $('adminDashboard').classList.add('hidden');
+    $('gateSetup').classList.add('hidden');
+    $('gateLogin').classList.add('hidden');
+    $('gateLoading').classList.remove('hidden');
+
+    const auth = await storageGet('admin-auth', true);
+    $('gateLoading').classList.add('hidden');
+    if(auth && auth.hash){
+      $('gateLogin').classList.remove('hidden');
+      $('gatePass').value = '';
+      setTimeout(() => $('gatePass').focus(), 10);
+    } else {
+      $('gateSetup').classList.remove('hidden');
+      $('setupPass').value = ''; $('setupPassConfirm').value = '';
+      setTimeout(() => $('setupPass').focus(), 10);
+    }
+  }
+
+  function enterDashboard(){
+    $('adminGate').classList.add('hidden');
+    $('adminDashboard').classList.remove('hidden');
+    initAdminDashboard();
+  }
+
+  $('goAdmin').addEventListener('click', openAdminGate);
+  $('footAdminLink').addEventListener('click', openAdminGate);
+  $('backToSiteFromGate').addEventListener('click', showCustomer);
+  $('backToSiteFromSetup').addEventListener('click', showCustomer);
+  $('viewSiteBtn').addEventListener('click', showCustomer);
+  $('logoutBtn').addEventListener('click', openAdminGate);
+
+  function setNote(el, msg, kind){
+    el.textContent = msg;
+    el.className = 'form-note show' + (kind ? ' ' + kind : '');
+  }
+
+  // --- first-time passcode setup ---
+  $('setupSubmit').addEventListener('click', async () => {
+    const err = $('setupError');
+    const p1 = $('setupPass').value, p2 = $('setupPassConfirm').value;
+    if(p1.length < 6){ setNote(err, 'Passcode must be at least 6 characters.', 'err'); return; }
+    if(p1 !== p2){ setNote(err, 'Passcodes do not match.', 'err'); return; }
+    const salt = uid() + uid();
+    const hash = await sha256(salt + p1);
+    const ok = await storageSet('admin-auth', { hash, salt }, true);
+    if(!ok){ setNote(err, 'Could not save the passcode. Please try again.', 'err'); return; }
+    maybeShowStorageNotice();
+    err.className = 'form-note';
+    enterDashboard();
+  });
+  $('setupPass').addEventListener('keydown', e => { if(e.key === 'Enter') $('setupSubmit').click(); });
+  $('setupPassConfirm').addEventListener('keydown', e => { if(e.key === 'Enter') $('setupSubmit').click(); });
+
+  // --- login with lockout after repeated failures ---
+  let failedAttempts = 0;
+  let lockUntil = 0;
+  $('gateSubmit').addEventListener('click', async () => {
+    const err = $('gateError');
+    const now = Date.now();
+    if(now < lockUntil){
+      setNote(err, `Too many attempts. Try again in ${Math.ceil((lockUntil - now)/1000)}s.`, 'err');
+      return;
+    }
+    const auth = await storageGet('admin-auth', true);
+    if(!auth || !auth.hash){ openAdminGate(); return; }
+    const hash = await sha256(auth.salt + $('gatePass').value);
+    if(hash === auth.hash){
+      failedAttempts = 0;
+      $('gatePass').value = '';
+      err.className = 'form-note';
+      enterDashboard();
+    } else {
+      failedAttempts++;
+      $('gatePass').value = '';
+      if(failedAttempts >= 5){
+        const lockSeconds = Math.min(300, 30 * Math.pow(2, failedAttempts - 5));
+        lockUntil = Date.now() + lockSeconds * 1000;
+        setNote(err, `Too many attempts. Try again in ${lockSeconds}s.`, 'err');
+      } else {
+        setNote(err, 'Incorrect passcode. Try again.', 'err');
+      }
+    }
+  });
+  $('gatePass').addEventListener('keydown', e => { if(e.key === 'Enter') $('gateSubmit').click(); });
+
+  // --- change passcode from Settings ---
+  $('changePassBtn').addEventListener('click', async () => {
+    const note = $('passNote');
+    const auth = await storageGet('admin-auth', true);
+    if(!auth){ setNote(note, 'No passcode is set up yet.', 'err'); return; }
+    const curHash = await sha256(auth.salt + $('curPass').value);
+    if(curHash !== auth.hash){ setNote(note, 'Current passcode is incorrect.', 'err'); return; }
+    const np = $('newPass').value, npc = $('newPassConfirm').value;
+    if(np.length < 6){ setNote(note, 'New passcode must be at least 6 characters.', 'err'); return; }
+    if(np !== npc){ setNote(note, 'New passcodes do not match.', 'err'); return; }
+    const salt = uid() + uid();
+    const hash = await sha256(salt + np);
+    const ok = await storageSet('admin-auth', { hash, salt }, true);
+    setNote(note, ok ? 'Passcode updated.' : 'Could not update passcode. Please try again.', ok ? 'ok' : 'err');
+    if(ok){ $('curPass').value = ''; $('newPass').value = ''; $('newPassConfirm').value = ''; }
+  });
+
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      $('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  let dashboardLoaded = false;
+  async function initAdminDashboard(){
+    if(dashboardLoaded) return;
+    dashboardLoaded = true;
+    await Promise.all([renderDishAdmin(), renderReservations(), renderMessages(), fillSettingsForm()]);
+  }
+
+  let editingDishId = null;
+  let pendingImage = '';
+
+  async function renderDishAdmin(){
+    const dishes = (await storageGet('dishes', true)) || [];
+    const list = $('dishAdminList');
+    if(dishes.length === 0){ list.innerHTML = '<p class="empty-state">No dishes yet. Add your first one.</p>'; return; }
+    list.innerHTML = '';
+    dishes.forEach(d => {
+      const row = document.createElement('div'); row.className = 'dish-admin-row';
+      const thumb = d.image ? `<img class="thumb" src="${d.image}">` : `<div class="thumb-empty">No photo</div>`;
+      row.innerHTML = `${thumb}
+        <div class="dish-admin-info"><div class="n">${escapeHtml(d.name)} — $${escapeHtml(d.price)}</div><div class="c">${escapeHtml(d.category)}</div></div>
+        <div class="dish-admin-actions">
+          <button class="btn btn-outline btn-small edit-dish" data-id="${d.id}">Edit</button>
+          <button class="btn btn-danger btn-small del-dish" data-id="${d.id}">Delete</button>
+        </div>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.edit-dish').forEach(b => b.addEventListener('click', () => openDishModal(b.dataset.id)));
+    list.querySelectorAll('.del-dish').forEach(b => b.addEventListener('click', () => deleteDish(b.dataset.id)));
+  }
+
+  async function deleteDish(id){
+    if(!confirm('Delete this dish?')) return;
+    const dishes = (await storageGet('dishes', true)) || [];
+    const updated = dishes.filter(d => d.id !== id);
+    await storageSet('dishes', updated, true);
+    await renderDishAdmin();
+    await loadDishesForCustomer();
+  }
+
+  async function openDishModal(id){
+    editingDishId = id || null;
+    pendingImage = '';
+    $('dPhotoPreview').classList.add('hidden');
+    $('dPhotoInput').value = '';
+    if(id){
+      const dishes = (await storageGet('dishes', true)) || [];
+      const d = dishes.find(x => x.id === id);
+      $('dishModalTitle').textContent = 'Edit Dish';
+      $('dName').value = d.name; $('dCategory').value = d.category; $('dPrice').value = d.price; $('dDesc').value = d.desc || '';
+      pendingImage = d.image || '';
+      if(d.image){ $('dPhotoPreview').src = d.image; $('dPhotoPreview').classList.remove('hidden'); }
+    } else {
+      $('dishModalTitle').textContent = 'Add Dish';
+      $('dName').value = ''; $('dCategory').value = ''; $('dPrice').value = ''; $('dDesc').value = '';
+    }
+    $('dishModalBackdrop').classList.remove('hidden');
+  }
+  $('addDishBtn').addEventListener('click', () => openDishModal(null));
+  $('dishModalCancel').addEventListener('click', () => $('dishModalBackdrop').classList.add('hidden'));
+
+  $('dPhotoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        pendingImage = canvas.toDataURL('image/jpeg', 0.82);
+        $('dPhotoPreview').src = pendingImage;
+        $('dPhotoPreview').classList.remove('hidden');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('dishModalSave').addEventListener('click', async () => {
+    const name = $('dName').value.trim();
+    const category = $('dCategory').value.trim() || 'Menu';
+    const price = $('dPrice').value.trim();
+    if(!name || !price){ alert('Please enter at least a name and price.'); return; }
+    const dishes = (await storageGet('dishes', true)) || [];
+    if(editingDishId){
+      const idx = dishes.findIndex(d => d.id === editingDishId);
+      if(idx > -1) dishes[idx] = { ...dishes[idx], name, category, price, desc: $('dDesc').value.trim(), image: pendingImage };
+    } else {
+      dishes.push({ id: uid(), name, category, price, desc: $('dDesc').value.trim(), image: pendingImage });
+    }
+    const ok = await storageSet('dishes', dishes, true);
+    if(!ok){ alert('Could not save the dish. Please try again.'); return; }
+    $('dishModalBackdrop').classList.add('hidden');
+    await renderDishAdmin();
+    await loadDishesForCustomer();
+  });
+
+  async function renderReservations(){
+    const list = (await storageGet('reservations', true)) || [];
+    const el = $('reservationsList');
+    if(list.length === 0){ el.innerHTML = '<p class="empty-state">No reservation requests yet.</p>'; return; }
+    let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Date</th><th>Time</th><th>Party</th><th>Phone</th><th>Notes</th></tr></thead><tbody>';
+    list.forEach(r => {
+      html += `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.time)}</td><td>${escapeHtml(r.party)}</td><td>${escapeHtml(r.phone)}</td><td>${escapeHtml(r.notes||'—')}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }
+
+  async function renderMessages(){
+    const list = (await storageGet('messages', true)) || [];
+    const el = $('messagesList');
+    if(list.length === 0){ el.innerHTML = '<p class="empty-state">No messages yet.</p>'; return; }
+    let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Message</th></tr></thead><tbody>';
+    list.forEach(m => {
+      html += `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.email)}</td><td>${escapeHtml(m.message)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }
+
+  async function fillSettingsForm(){
+    const info = (await storageGet('restaurant-info', true)) || DEFAULT_INFO;
+    $('sName').value = info.name; $('sEyebrow').value = info.eyebrow; $('sSub').value = info.sub;
+    $('sHours').value = info.hours; $('sHoursSub').value = info.hoursSub;
+    $('sAddr').value = info.address; $('sPhone').value = info.phone;
+  }
+  $('saveSettingsBtn').addEventListener('click', async () => {
+    const info = {
+      name: $('sName').value.trim() || DEFAULT_INFO.name,
+      eyebrow: $('sEyebrow').value.trim(),
+      sub: $('sSub').value.trim(),
+      hours: $('sHours').value.trim(),
+      hoursSub: $('sHoursSub').value.trim(),
+      address: $('sAddr').value.trim(),
+      phone: $('sPhone').value.trim()
+    };
+    const ok = await storageSet('restaurant-info', info, true);
+    const note = $('settingsNote');
+    note.className = 'form-note show ' + (ok ? 'ok' : 'err');
+    note.textContent = ok ? 'Saved. Changes are now live on the site.' : 'Could not save. Please try again.';
+    if(ok) await loadInfo();
+  });
+
+  (function(){
+    const canvas = $('embers');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h, particles = [];
+    function resize(){ w = canvas.width = canvas.offsetWidth * devicePixelRatio; h = canvas.height = canvas.offsetHeight * devicePixelRatio; }
+    window.addEventListener('resize', resize); resize();
+    function makeParticle(){
+      return { x: Math.random()*w, y: h + Math.random()*100, r: (Math.random()*2+0.6)*devicePixelRatio,
+        speed: (Math.random()*0.6+0.25)*devicePixelRatio, drift: (Math.random()-0.5)*0.4,
+        alpha: Math.random()*0.5+0.3, flicker: Math.random()*0.06 };
+    }
+    const count = reduceMotion ? 0 : 70;
+    for(let i=0;i<count;i++){ const p = makeParticle(); p.y = Math.random()*h; particles.push(p); }
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      particles.forEach(p => {
+        p.y -= p.speed; p.x += p.drift;
+        p.alpha += (Math.random()-0.5)*p.flicker; p.alpha = Math.max(0.1, Math.min(0.8, p.alpha));
+        if(p.y < -10){ Object.assign(p, makeParticle()); p.y = h+10; }
+        const grad = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+        grad.addColorStop(0, `rgba(232,120,63,${p.alpha})`); grad.addColorStop(1, 'rgba(232,120,63,0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*4,0,Math.PI*2); ctx.fill();
+      });
+      if(!reduceMotion) requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  (async function init(){
+    await loadInfo();
+    await loadDishesForCustomer();
+    maybeShowStorageNotice();
+    if(location.hash === '#admin') openAdminGate();
+  })();
+
+})();
+</script>
+
+</body>
+</html>
