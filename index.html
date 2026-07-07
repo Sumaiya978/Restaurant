@@ -107,6 +107,17 @@
   }
   .field textarea{ resize:vertical; min-height:70px; }
   .field input:focus, .field select:focus, .field textarea:focus{ outline:2px solid var(--ember-glow); outline-offset:1px; }
+  .phone-row{ display:flex; gap:8px; }
+  .phone-row select{ flex:0 0 118px; }
+  .phone-row input{ flex:1; min-width:0; }
+  .pw-wrap{ position:relative; margin-bottom:14px; }
+  .pw-wrap input{ width:100%; padding-right:58px; }
+  .pw-toggle{ position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none;
+    color:var(--driftwood); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; cursor:pointer; padding:4px 6px; }
+  .pw-toggle:hover{ color:var(--salt); }
+  .admin-search{ width:100%; max-width:340px; margin-bottom:18px; background:rgba(18,16,16,0.5); border:1px solid rgba(237,231,218,0.2);
+    color:var(--salt); padding:9px 12px; border-radius:3px; font-family:inherit; font-size:0.88rem; }
+  .admin-search:focus{ outline:2px solid var(--ember-glow); outline-offset:1px; }
   .btn{ display:inline-block; background:var(--ember); color:var(--salt); text-decoration:none; padding:13px 28px; border-radius:2px;
     font-size:0.85rem; letter-spacing:0.06em; text-transform:uppercase; border:1px solid var(--ember); transition:all .25s ease; cursor:pointer; font-weight:500; }
   .btn:hover, .btn:focus-visible{ background:transparent; color:var(--ember-glow); border-color:var(--ember-glow); }
@@ -176,6 +187,9 @@
   .loading-text{ color:var(--driftwood); font-style:italic; padding:20px 0; }
   .link-btn{ background:none; border:none; color:var(--driftwood); cursor:pointer; text-decoration:underline; font-size:inherit; font-family:inherit; padding:0; }
   .link-btn:hover{ color:var(--salt); }
+  .sync-badge{ font-size:0.76rem; padding:5px 10px; border-radius:12px; background:rgba(255,255,255,0.05); color:var(--driftwood); white-space:nowrap; }
+  .sync-badge.ok{ color:var(--ok); }
+  .sync-badge.warn{ color:#e0b45a; }
   .storage-toast{ position:fixed; bottom:18px; left:18px; z-index:300; background:var(--panel); border:1px solid var(--line);
     color:var(--salt-dim); font-size:0.78rem; padding:12px 16px; border-radius:5px; max-width:280px; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
 </style>
@@ -267,7 +281,50 @@
         <form id="reserveForm">
           <div class="form-row">
             <div class="field"><label for="rName">Name</label><input id="rName" required></div>
-            <div class="field"><label for="rPhone">Phone</label><input id="rPhone" type="tel" required></div>
+            <div class="field"><label for="rPhone">Phone</label>
+              <div class="phone-row">
+                <select id="rCountryCode">
+                  <option value="+974" selected>+974 (QA)</option>
+                  <option value="+971">+971 (AE)</option>
+                  <option value="+966">+966 (SA)</option>
+                  <option value="+973">+973 (BH)</option>
+                  <option value="+965">+965 (KW)</option>
+                  <option value="+968">+968 (OM)</option>
+                  <option value="+20">+20 (EG)</option>
+                  <option value="+1">+1 (US/CA)</option>
+                  <option value="+44">+44 (UK)</option>
+                  <option value="+91">+91 (IN)</option>
+                  <option value="+92">+92 (PK)</option>
+                  <option value="+880">+880 (BD)</option>
+                  <option value="+63">+63 (PH)</option>
+                  <option value="+94">+94 (LK)</option>
+                  <option value="+27">+27 (ZA)</option>
+                  <option value="+61">+61 (AU)</option>
+                  <option value="+64">+64 (NZ)</option>
+                  <option value="+49">+49 (DE)</option>
+                  <option value="+33">+33 (FR)</option>
+                  <option value="+39">+39 (IT)</option>
+                  <option value="+34">+34 (ES)</option>
+                  <option value="+31">+31 (NL)</option>
+                  <option value="+46">+46 (SE)</option>
+                  <option value="+41">+41 (CH)</option>
+                  <option value="+7">+7 (RU)</option>
+                  <option value="+86">+86 (CN)</option>
+                  <option value="+81">+81 (JP)</option>
+                  <option value="+82">+82 (KR)</option>
+                  <option value="+60">+60 (MY)</option>
+                  <option value="+65">+65 (SG)</option>
+                  <option value="+66">+66 (TH)</option>
+                  <option value="+62">+62 (ID)</option>
+                  <option value="+234">+234 (NG)</option>
+                  <option value="+254">+254 (KE)</option>
+                  <option value="+55">+55 (BR)</option>
+                  <option value="+52">+52 (MX)</option>
+                  <option value="+90">+90 (TR)</option>
+                </select>
+                <input id="rPhone" type="tel" placeholder="5512 3456" required>
+              </div>
+            </div>
           </div>
           <div class="form-row">
             <div class="field"><label for="rDate">Date</label><input id="rDate" type="date" required></div>
@@ -303,6 +360,50 @@
           <div class="form-row">
             <div class="field"><label for="cName">Name</label><input id="cName" required></div>
             <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" required></div>
+          </div>
+          <div class="field full" style="margin-bottom:14px;"><label for="cPhone">Phone (optional)</label>
+            <div class="phone-row">
+              <select id="cCountryCode">
+                <option value="+974" selected>+974 (QA)</option>
+                <option value="+971">+971 (AE)</option>
+                <option value="+966">+966 (SA)</option>
+                <option value="+973">+973 (BH)</option>
+                <option value="+965">+965 (KW)</option>
+                <option value="+968">+968 (OM)</option>
+                <option value="+20">+20 (EG)</option>
+                <option value="+1">+1 (US/CA)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+91">+91 (IN)</option>
+                <option value="+92">+92 (PK)</option>
+                <option value="+880">+880 (BD)</option>
+                <option value="+63">+63 (PH)</option>
+                <option value="+94">+94 (LK)</option>
+                <option value="+27">+27 (ZA)</option>
+                <option value="+61">+61 (AU)</option>
+                <option value="+64">+64 (NZ)</option>
+                <option value="+49">+49 (DE)</option>
+                <option value="+33">+33 (FR)</option>
+                <option value="+39">+39 (IT)</option>
+                <option value="+34">+34 (ES)</option>
+                <option value="+31">+31 (NL)</option>
+                <option value="+46">+46 (SE)</option>
+                <option value="+41">+41 (CH)</option>
+                <option value="+7">+7 (RU)</option>
+                <option value="+86">+86 (CN)</option>
+                <option value="+81">+81 (JP)</option>
+                <option value="+82">+82 (KR)</option>
+                <option value="+60">+60 (MY)</option>
+                <option value="+65">+65 (SG)</option>
+                <option value="+66">+66 (TH)</option>
+                <option value="+62">+62 (ID)</option>
+                <option value="+234">+234 (NG)</option>
+                <option value="+254">+254 (KE)</option>
+                <option value="+55">+55 (BR)</option>
+                <option value="+52">+52 (MX)</option>
+                <option value="+90">+90 (TR)</option>
+              </select>
+              <input id="cPhone" type="tel" placeholder="5512 3456">
+            </div>
           </div>
           <div class="field full" style="margin-bottom:14px;"><label for="cMsg">Message</label><textarea id="cMsg" required></textarea></div>
           <button type="submit" class="btn" id="cSubmitBtn">Send Message</button>
@@ -348,30 +449,75 @@
       <div id="gateLoading"><p style="color:var(--driftwood);">Checking staff access…</p></div>
 
       <div id="gateSetup" class="hidden">
-        <h2>Set Up Staff Access</h2>
-        <p>No staff passcode exists yet. Choose one to protect the admin dashboard — anyone who has it can edit the menu and view reservations, so keep it private.</p>
-        <input type="password" id="setupPass" placeholder="New passcode (min 6 characters)">
-        <input type="password" id="setupPassConfirm" placeholder="Confirm passcode">
+        <h2>Set Up Manager Account</h2>
+        <p>This is a one-time step — choose a username and password for the manager account. Once created, no one else can trigger this setup again; the manager can then create separate logins for each staff member.</p>
+        <input type="text" id="setupUsername" placeholder="Manager username" autocomplete="off">
+        <div class="pw-wrap">
+          <input type="password" id="setupPass" placeholder="Password (min 6 characters)">
+          <button type="button" class="pw-toggle" data-target="setupPass">Show</button>
+        </div>
+        <div class="pw-wrap">
+          <input type="password" id="setupPassConfirm" placeholder="Confirm password">
+          <button type="button" class="pw-toggle" data-target="setupPassConfirm">Show</button>
+        </div>
+        <select id="setupSecurityQuestion" style="width:100%; margin-bottom:14px; background:var(--charcoal-deep); border:1px solid var(--line); color:var(--salt); padding:11px 14px; border-radius:3px; font-family:inherit;">
+          <option value="">Choose a security question (for password recovery)…</option>
+          <option>What was the name of your first pet?</option>
+          <option>What city were you born in?</option>
+          <option>What was your childhood nickname?</option>
+          <option>What is your mother's maiden name?</option>
+          <option>What was the make of your first car?</option>
+        </select>
+        <div class="pw-wrap">
+          <input type="password" id="setupSecurityAnswer" placeholder="Your answer" autocomplete="off">
+          <button type="button" class="pw-toggle" data-target="setupSecurityAnswer">Show</button>
+        </div>
         <div class="form-note" id="setupError"></div>
-        <button class="btn" style="width:100%; margin-top:4px;" id="setupSubmit">Create Passcode</button>
+        <button class="btn" style="width:100%; margin-top:4px;" id="setupSubmit">Create Manager Account</button>
         <p style="margin-top:18px; font-size:0.78rem;"><button id="backToSiteFromSetup" class="link-btn">← Back to site</button></p>
       </div>
 
       <div id="gateLogin" class="hidden">
         <h2>Staff Access</h2>
-        <p>Enter the staff passcode to manage the menu, reservations, and messages.</p>
-        <input type="password" id="gatePass" placeholder="Passcode">
+        <p>Enter your username and password to manage the menu, reservations, and messages.</p>
+        <input type="text" id="gateUsername" placeholder="Username" autocomplete="off">
+        <div class="pw-wrap">
+          <input type="password" id="gatePass" placeholder="Password">
+          <button type="button" class="pw-toggle" data-target="gatePass">Show</button>
+        </div>
         <div class="form-note" id="gateError"></div>
         <button class="btn" style="width:100%; margin-top:4px;" id="gateSubmit">Enter</button>
-        <p style="margin-top:18px; font-size:0.78rem;"><button id="backToSiteFromGate" class="link-btn">← Back to site</button></p>
+        <p style="margin-top:14px; font-size:0.78rem; text-align:center;"><button id="forgotPassLink" class="link-btn">Forgot manager password?</button></p>
+        <p style="margin-top:10px; font-size:0.78rem;"><button id="backToSiteFromGate" class="link-btn">← Back to site</button></p>
+      </div>
+
+      <div id="gateRecover" class="hidden">
+        <h2>Reset Manager Password</h2>
+        <p id="recoverQuestionText" style="color:var(--driftwood); font-size:0.9rem;">Loading your security question…</p>
+        <div class="pw-wrap">
+          <input type="password" id="recoverAnswer" placeholder="Your answer" autocomplete="off">
+          <button type="button" class="pw-toggle" data-target="recoverAnswer">Show</button>
+        </div>
+        <div class="pw-wrap">
+          <input type="password" id="recoverNewPass" placeholder="New password (min 6 characters)">
+          <button type="button" class="pw-toggle" data-target="recoverNewPass">Show</button>
+        </div>
+        <div class="pw-wrap">
+          <input type="password" id="recoverNewPassConfirm" placeholder="Confirm new password">
+          <button type="button" class="pw-toggle" data-target="recoverNewPassConfirm">Show</button>
+        </div>
+        <div class="form-note" id="recoverError"></div>
+        <button class="btn" style="width:100%; margin-top:4px;" id="recoverSubmit">Reset Password</button>
+        <p style="margin-top:18px; font-size:0.78rem;"><button id="backToLoginFromRecover" class="link-btn">← Back to login</button></p>
       </div>
     </div>
   </div>
 
   <div id="adminDashboard" class="hidden">
     <div class="admin-bar">
-      <div class="logo">Ember & Salt <span style="font-size:0.7rem; color:var(--driftwood); font-family:'Inter';">/ staff</span></div>
-      <div style="display:flex; gap:12px;">
+      <div class="logo">Ember & Salt <span style="font-size:0.7rem; color:var(--driftwood); font-family:'Inter';" id="currentUserLabel">/ staff</span></div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span id="syncBadge" class="sync-badge">● Checking storage…</span>
         <button class="btn btn-outline btn-small" id="viewSiteBtn">View Site</button>
         <button class="btn btn-outline btn-small" id="logoutBtn">Log Out</button>
       </div>
@@ -380,7 +526,8 @@
       <button class="admin-tab active" data-tab="dishes">Menu</button>
       <button class="admin-tab" data-tab="reservations">Reservations</button>
       <button class="admin-tab" data-tab="messages">Messages</button>
-      <button class="admin-tab" data-tab="settings">Restaurant Info</button>
+      <button class="admin-tab" data-tab="staff" data-manager-only="true">Staff Access</button>
+      <button class="admin-tab" data-tab="settings" data-manager-only="true">Restaurant Info</button>
     </div>
     <div class="admin-content">
 
@@ -389,17 +536,29 @@
           <h2 style="font-size:1.4rem;">Menu Items</h2>
           <button class="btn btn-small" id="addDishBtn">+ Add Dish</button>
         </div>
+        <input type="text" id="dishSearch" class="admin-search" placeholder="Search dishes by name or category…">
         <div id="dishAdminList"><p class="loading-text">Loading…</p></div>
       </div>
 
       <div class="admin-panel" id="panel-reservations">
         <h2 style="font-size:1.4rem; margin-bottom:20px;">Reservations</h2>
+        <input type="text" id="reservationSearch" class="admin-search" placeholder="Search by name, phone, or date…">
         <div id="reservationsList"><p class="loading-text">Loading…</p></div>
       </div>
 
       <div class="admin-panel" id="panel-messages">
         <h2 style="font-size:1.4rem; margin-bottom:20px;">Messages</h2>
+        <input type="text" id="messageSearch" class="admin-search" placeholder="Search by name, email, or message text…">
         <div id="messagesList"><p class="loading-text">Loading…</p></div>
+      </div>
+
+      <div class="admin-panel" id="panel-staff">
+        <div class="admin-toolbar">
+          <h2 style="font-size:1.4rem;">Staff Access</h2>
+          <button class="btn btn-small" id="addStaffBtn">+ Add Staff Member</button>
+        </div>
+        <p style="color:var(--driftwood); font-size:0.88rem; margin-bottom:20px;">Each staff member gets their own passcode. Deactivate someone to cut off their access without affecting anyone else.</p>
+        <div id="staffAdminList"><p class="loading-text">Loading…</p></div>
       </div>
 
       <div class="admin-panel" id="panel-settings">
@@ -419,15 +578,72 @@
         </div>
 
         <div class="form-box" style="max-width:520px; padding:28px; margin-top:24px;">
-          <h3 style="font-style:italic; font-size:1.2rem; margin-bottom:16px;">Change Staff Passcode</h3>
-          <div class="field" style="margin-bottom:14px;"><label>Current passcode</label><input type="password" id="curPass"></div>
-          <div class="field" style="margin-bottom:14px;"><label>New passcode (min 6 characters)</label><input type="password" id="newPass"></div>
-          <div class="field" style="margin-bottom:14px;"><label>Confirm new passcode</label><input type="password" id="newPassConfirm"></div>
-          <button class="btn btn-outline" id="changePassBtn">Update Passcode</button>
+          <h3 style="font-style:italic; font-size:1.2rem; margin-bottom:16px;">Manager Account</h3>
+          <div class="field"><label>Current password (required to make any change here)</label>
+            <div class="pw-wrap"><input type="password" id="curPass"><button type="button" class="pw-toggle" data-target="curPass">Show</button></div>
+          </div>
+          <div class="field" style="margin-bottom:14px;"><label>New username (optional — leave blank to keep current)</label><input type="text" id="newUsername" autocomplete="off"></div>
+          <div class="field"><label>New password (optional, min 6 characters)</label>
+            <div class="pw-wrap"><input type="password" id="newPass"><button type="button" class="pw-toggle" data-target="newPass">Show</button></div>
+          </div>
+          <div class="field"><label>Confirm new password</label>
+            <div class="pw-wrap"><input type="password" id="newPassConfirm"><button type="button" class="pw-toggle" data-target="newPassConfirm">Show</button></div>
+          </div>
+          <div class="field" style="margin-bottom:14px;"><label>Update security question (optional — used for "forgot password")</label>
+            <select id="newSecurityQuestion">
+              <option value="">Keep current question</option>
+              <option>What was the name of your first pet?</option>
+              <option>What city were you born in?</option>
+              <option>What was your childhood nickname?</option>
+              <option>What is your mother's maiden name?</option>
+              <option>What was the make of your first car?</option>
+            </select>
+          </div>
+          <div class="field"><label>New answer (required if changing the question)</label>
+            <div class="pw-wrap"><input type="password" id="newSecurityAnswer" autocomplete="off"><button type="button" class="pw-toggle" data-target="newSecurityAnswer">Show</button></div>
+          </div>
+          <button class="btn btn-outline" id="changePassBtn">Save Changes</button>
           <div class="form-note" id="passNote"></div>
         </div>
       </div>
 
+    </div>
+  </div>
+</div>
+
+<div id="staffModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Add Staff Member</h3>
+    <div class="field"><label>Display name</label><input id="stDisplayName" placeholder="e.g. Maria"></div>
+    <div class="field"><label>Username (must be unique)</label><input id="stName" placeholder="e.g. maria" autocomplete="off"></div>
+    <div class="field"><label>Password (min 6 characters)</label>
+      <div class="pw-wrap"><input type="password" id="stPass"><button type="button" class="pw-toggle" data-target="stPass">Show</button></div>
+    </div>
+    <div class="field"><label>Confirm password</label>
+      <div class="pw-wrap"><input type="password" id="stPassConfirm"><button type="button" class="pw-toggle" data-target="stPassConfirm">Show</button></div>
+    </div>
+    <div class="form-note" id="staffModalError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-small" id="staffModalCancel">Cancel</button>
+      <button class="btn btn-small" id="staffModalSave">Add Staff Member</button>
+    </div>
+  </div>
+</div>
+
+<div id="staffResetModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Reset Staff Password</h3>
+    <p id="staffResetName" style="color:var(--driftwood); font-size:0.88rem; margin-bottom:16px;"></p>
+    <div class="field"><label>New password (min 6 characters)</label>
+      <div class="pw-wrap"><input type="password" id="stResetPass"><button type="button" class="pw-toggle" data-target="stResetPass">Show</button></div>
+    </div>
+    <div class="field"><label>Confirm new password</label>
+      <div class="pw-wrap"><input type="password" id="stResetPassConfirm"><button type="button" class="pw-toggle" data-target="stResetPassConfirm">Show</button></div>
+    </div>
+    <div class="form-note" id="staffResetError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-small" id="staffResetCancel">Cancel</button>
+      <button class="btn btn-small" id="staffResetSave">Reset Password</button>
     </div>
   </div>
 </div>
@@ -500,6 +716,21 @@
     el.textContent = "Preview mode: persistent storage isn't available here, so changes will only last for this browser session.";
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 8000);
+  }
+
+  function isStorageAvailable(){
+    return !!(window.storage && typeof window.storage.get === 'function' && typeof window.storage.set === 'function');
+  }
+  function updateSyncBadge(){
+    const badge = $('syncBadge');
+    if(!badge) return;
+    if(isStorageAvailable()){
+      badge.textContent = '● Saved permanently';
+      badge.className = 'sync-badge ok';
+    } else {
+      badge.textContent = '● Not saving — session only';
+      badge.className = 'sync-badge warn';
+    }
   }
 
   const DEFAULT_INFO = {
@@ -575,7 +806,9 @@
     const btn = $('rSubmitBtn'); const note = $('rNote');
     btn.disabled = true; btn.textContent = 'Sending…';
     const entry = {
-      id: uid(), name: $('rName').value, phone: $('rPhone').value, email: $('rEmail').value,
+      id: uid(), name: $('rName').value,
+      phone: `${$('rCountryCode').value} ${$('rPhone').value}`.trim(),
+      email: $('rEmail').value,
       date: $('rDate').value, time: $('rTime').value, party: $('rParty').value,
       notes: $('rNotes').value, createdAt: new Date().toISOString()
     };
@@ -594,7 +827,11 @@
     e.preventDefault();
     const btn = $('cSubmitBtn'); const note = $('cNote');
     btn.disabled = true; btn.textContent = 'Sending…';
-    const entry = { id: uid(), name: $('cName').value, email: $('cEmail').value, message: $('cMsg').value, createdAt: new Date().toISOString() };
+    const entry = {
+      id: uid(), name: $('cName').value,
+      phone: $('cPhone').value.trim() ? `${$('cCountryCode').value} ${$('cPhone').value}`.trim() : '',
+      email: $('cEmail').value, message: $('cMsg').value, createdAt: new Date().toISOString()
+    };
     const list = (await storageGet('messages', true)) || [];
     list.unshift(entry);
     const ok = await storageSet('messages', list, true);
@@ -610,31 +847,54 @@
     location.hash = '';
   }
 
+  let currentRole = null;      // 'manager' | 'staff'
+  let currentStaffName = null;
+
   async function openAdminGate(){
+    currentRole = null; currentStaffName = null;
+    dashboardLoaded = false;
     $('customerView').classList.add('hidden');
     $('adminView').classList.remove('hidden');
     $('adminGate').classList.remove('hidden');
     $('adminDashboard').classList.add('hidden');
     $('gateSetup').classList.add('hidden');
     $('gateLogin').classList.add('hidden');
+    $('gateRecover').classList.add('hidden');
     $('gateLoading').classList.remove('hidden');
 
     const auth = await storageGet('admin-auth', true);
     $('gateLoading').classList.add('hidden');
     if(auth && auth.hash){
       $('gateLogin').classList.remove('hidden');
-      $('gatePass').value = '';
-      setTimeout(() => $('gatePass').focus(), 10);
+      $('gateUsername').value = ''; $('gatePass').value = '';
+      setTimeout(() => $('gateUsername').focus(), 10);
     } else {
       $('gateSetup').classList.remove('hidden');
-      $('setupPass').value = ''; $('setupPassConfirm').value = '';
-      setTimeout(() => $('setupPass').focus(), 10);
+      $('setupUsername').value = ''; $('setupPass').value = ''; $('setupPassConfirm').value = '';
+      setTimeout(() => $('setupUsername').focus(), 10);
     }
   }
 
-  function enterDashboard(){
+  function enterDashboard(role, name){
+    currentRole = role;
+    currentStaffName = name;
     $('adminGate').classList.add('hidden');
     $('adminDashboard').classList.remove('hidden');
+    $('currentUserLabel').textContent = `/ logged in as ${name}${role === 'manager' ? ' (manager)' : ''}`;
+    updateSyncBadge();
+
+    const isManager = role === 'manager';
+    document.querySelectorAll('[data-manager-only]').forEach(el => {
+      el.classList.toggle('hidden', !isManager);
+    });
+    // if a manager-only tab was left active from a previous manager session, fall back to Menu
+    const activeTab = document.querySelector('.admin-tab.active');
+    if(activeTab && activeTab.hasAttribute('data-manager-only') && !isManager){
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+      document.querySelector('.admin-tab[data-tab="dishes"]').classList.add('active');
+      $('panel-dishes').classList.add('active');
+    }
     initAdminDashboard();
   }
 
@@ -650,24 +910,88 @@
     el.className = 'form-note show' + (kind ? ' ' + kind : '');
   }
 
-  // --- first-time passcode setup ---
+  // --- show/hide password toggles (applies to every .pw-toggle button on the page) ---
+  document.querySelectorAll('.pw-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = $(btn.dataset.target);
+      if(!input) return;
+      if(input.type === 'password'){ input.type = 'text'; btn.textContent = 'Hide'; }
+      else { input.type = 'password'; btn.textContent = 'Show'; }
+    });
+  });
+
+  // --- first-time manager account setup ---
   $('setupSubmit').addEventListener('click', async () => {
     const err = $('setupError');
+    const username = $('setupUsername').value.trim();
     const p1 = $('setupPass').value, p2 = $('setupPassConfirm').value;
-    if(p1.length < 6){ setNote(err, 'Passcode must be at least 6 characters.', 'err'); return; }
-    if(p1 !== p2){ setNote(err, 'Passcodes do not match.', 'err'); return; }
+    const secQ = $('setupSecurityQuestion').value;
+    const secA = $('setupSecurityAnswer').value.trim().toLowerCase();
+    if(!username){ setNote(err, 'Please choose a username.', 'err'); return; }
+    if(p1.length < 6){ setNote(err, 'Password must be at least 6 characters.', 'err'); return; }
+    if(p1 !== p2){ setNote(err, 'Passwords do not match.', 'err'); return; }
+    if(!secQ){ setNote(err, 'Please choose a security question — it lets you recover your password later.', 'err'); return; }
+    if(!secA){ setNote(err, 'Please provide an answer to your security question.', 'err'); return; }
     const salt = uid() + uid();
     const hash = await sha256(salt + p1);
-    const ok = await storageSet('admin-auth', { hash, salt }, true);
-    if(!ok){ setNote(err, 'Could not save the passcode. Please try again.', 'err'); return; }
+    const secSalt = uid() + uid();
+    const secHash = await sha256(secSalt + secA);
+    const ok = await storageSet('admin-auth', {
+      username, hash, salt,
+      securityQuestion: secQ, securityAnswerHash: secHash, securityAnswerSalt: secSalt
+    }, true);
+    if(!ok){ setNote(err, 'Could not save the account. Please try again.', 'err'); return; }
     maybeShowStorageNotice();
     err.className = 'form-note';
-    enterDashboard();
+    enterDashboard('manager', username);
   });
+  $('setupUsername').addEventListener('keydown', e => { if(e.key === 'Enter') $('setupSubmit').click(); });
   $('setupPass').addEventListener('keydown', e => { if(e.key === 'Enter') $('setupSubmit').click(); });
   $('setupPassConfirm').addEventListener('keydown', e => { if(e.key === 'Enter') $('setupSubmit').click(); });
 
-  // --- login with lockout after repeated failures ---
+  // --- forgot password: security-question recovery for the manager account ---
+  $('forgotPassLink').addEventListener('click', async () => {
+    $('gateLogin').classList.add('hidden');
+    $('gateRecover').classList.remove('hidden');
+    $('recoverAnswer').value = ''; $('recoverNewPass').value = ''; $('recoverNewPassConfirm').value = '';
+    $('recoverError').className = 'form-note';
+    const auth = await storageGet('admin-auth', true);
+    if(auth && auth.securityQuestion && auth.securityAnswerHash){
+      $('recoverQuestionText').textContent = auth.securityQuestion;
+    } else {
+      $('recoverQuestionText').textContent = 'No recovery question is set up for this account. Ask someone with manager access to reset it for you, or log in and set one up under Restaurant Info.';
+    }
+  });
+  $('backToLoginFromRecover').addEventListener('click', () => {
+    $('gateRecover').classList.add('hidden');
+    $('gateLogin').classList.remove('hidden');
+  });
+  $('recoverSubmit').addEventListener('click', async () => {
+    const err = $('recoverError');
+    const auth = await storageGet('admin-auth', true);
+    if(!auth || !auth.securityQuestion || !auth.securityAnswerHash){
+      setNote(err, 'No recovery method is available for this account.', 'err'); return;
+    }
+    const answer = $('recoverAnswer').value.trim().toLowerCase();
+    const answerHash = await sha256(auth.securityAnswerSalt + answer);
+    if(answerHash !== auth.securityAnswerHash){ setNote(err, 'That answer is incorrect.', 'err'); return; }
+    const np = $('recoverNewPass').value, npc = $('recoverNewPassConfirm').value;
+    if(np.length < 6){ setNote(err, 'New password must be at least 6 characters.', 'err'); return; }
+    if(np !== npc){ setNote(err, 'Passwords do not match.', 'err'); return; }
+    const salt = uid() + uid();
+    const hash = await sha256(salt + np);
+    const ok = await storageSet('admin-auth', { ...auth, hash, salt }, true);
+    if(!ok){ setNote(err, 'Could not reset the password. Please try again.', 'err'); return; }
+    updateSyncBadge();
+    setNote(err, 'Password reset. You can log in now with your new password.', 'ok');
+    setTimeout(() => {
+      $('gateRecover').classList.add('hidden');
+      $('gateLogin').classList.remove('hidden');
+      $('gatePass').value = '';
+    }, 1600);
+  });
+
+  // --- login: matches username against manager account, then active staff accounts ---
   let failedAttempts = 0;
   let lockUntil = 0;
   $('gateSubmit').addEventListener('click', async () => {
@@ -677,44 +1001,193 @@
       setNote(err, `Too many attempts. Try again in ${Math.ceil((lockUntil - now)/1000)}s.`, 'err');
       return;
     }
+    const enteredUser = $('gateUsername').value.trim().toLowerCase();
+    const enteredPass = $('gatePass').value;
     const auth = await storageGet('admin-auth', true);
     if(!auth || !auth.hash){ openAdminGate(); return; }
-    const hash = await sha256(auth.salt + $('gatePass').value);
-    if(hash === auth.hash){
-      failedAttempts = 0;
-      $('gatePass').value = '';
-      err.className = 'form-note';
-      enterDashboard();
-    } else {
-      failedAttempts++;
-      $('gatePass').value = '';
-      if(failedAttempts >= 5){
-        const lockSeconds = Math.min(300, 30 * Math.pow(2, failedAttempts - 5));
-        lockUntil = Date.now() + lockSeconds * 1000;
-        setNote(err, `Too many attempts. Try again in ${lockSeconds}s.`, 'err');
-      } else {
-        setNote(err, 'Incorrect passcode. Try again.', 'err');
+
+    if(enteredUser === (auth.username || '').toLowerCase()){
+      const managerHash = await sha256(auth.salt + enteredPass);
+      if(managerHash === auth.hash){
+        failedAttempts = 0;
+        $('gatePass').value = ''; $('gateUsername').value = '';
+        err.className = 'form-note';
+        enterDashboard('manager', auth.username);
+        return;
       }
+    } else {
+      const staff = (await storageGet('staff-accounts', true)) || [];
+      const member = staff.find(m => m.active && m.username.toLowerCase() === enteredUser);
+      if(member){
+        const memberHash = await sha256(member.salt + enteredPass);
+        if(memberHash === member.hash){
+          failedAttempts = 0;
+          $('gatePass').value = ''; $('gateUsername').value = '';
+          err.className = 'form-note';
+          enterDashboard('staff', member.displayName || member.username);
+          return;
+        }
+      }
+    }
+
+    failedAttempts++;
+    $('gatePass').value = '';
+    if(failedAttempts >= 5){
+      const lockSeconds = Math.min(300, 30 * Math.pow(2, failedAttempts - 5));
+      lockUntil = Date.now() + lockSeconds * 1000;
+      setNote(err, `Too many attempts. Try again in ${lockSeconds}s.`, 'err');
+    } else {
+      setNote(err, 'Incorrect username or password. Try again.', 'err');
     }
   });
   $('gatePass').addEventListener('keydown', e => { if(e.key === 'Enter') $('gateSubmit').click(); });
 
-  // --- change passcode from Settings ---
+  // --- update manager account (username and/or password) from Settings ---
   $('changePassBtn').addEventListener('click', async () => {
     const note = $('passNote');
     const auth = await storageGet('admin-auth', true);
-    if(!auth){ setNote(note, 'No passcode is set up yet.', 'err'); return; }
+    if(!auth){ setNote(note, 'No manager account is set up yet.', 'err'); return; }
     const curHash = await sha256(auth.salt + $('curPass').value);
-    if(curHash !== auth.hash){ setNote(note, 'Current passcode is incorrect.', 'err'); return; }
+    if(curHash !== auth.hash){ setNote(note, 'Current password is incorrect.', 'err'); return; }
+
+    const newUsername = $('newUsername').value.trim();
     const np = $('newPass').value, npc = $('newPassConfirm').value;
-    if(np.length < 6){ setNote(note, 'New passcode must be at least 6 characters.', 'err'); return; }
-    if(np !== npc){ setNote(note, 'New passcodes do not match.', 'err'); return; }
-    const salt = uid() + uid();
-    const hash = await sha256(salt + np);
-    const ok = await storageSet('admin-auth', { hash, salt }, true);
-    setNote(note, ok ? 'Passcode updated.' : 'Could not update passcode. Please try again.', ok ? 'ok' : 'err');
-    if(ok){ $('curPass').value = ''; $('newPass').value = ''; $('newPassConfirm').value = ''; }
+    const newSecQ = $('newSecurityQuestion').value;
+    const newSecA = $('newSecurityAnswer').value.trim().toLowerCase();
+    if(!newUsername && !np && !newSecQ){ setNote(note, 'Enter a new username, password, or security question to update.', 'err'); return; }
+    if(np){
+      if(np.length < 6){ setNote(note, 'New password must be at least 6 characters.', 'err'); return; }
+      if(np !== npc){ setNote(note, 'New passwords do not match.', 'err'); return; }
+    }
+    if(newSecQ && !newSecA){ setNote(note, 'Please provide an answer for the new security question.', 'err'); return; }
+
+    const updated = {
+      username: newUsername || auth.username, salt: auth.salt, hash: auth.hash,
+      securityQuestion: auth.securityQuestion, securityAnswerHash: auth.securityAnswerHash, securityAnswerSalt: auth.securityAnswerSalt
+    };
+    if(np){
+      const salt = uid() + uid();
+      updated.salt = salt;
+      updated.hash = await sha256(salt + np);
+    }
+    if(newSecQ){
+      const secSalt = uid() + uid();
+      updated.securityQuestion = newSecQ;
+      updated.securityAnswerSalt = secSalt;
+      updated.securityAnswerHash = await sha256(secSalt + newSecA);
+    }
+    const ok = await storageSet('admin-auth', updated, true);
+    setNote(note, ok ? 'Manager account updated.' : 'Could not update account. Please try again.', ok ? 'ok' : 'err');
+    if(ok){
+      $('curPass').value = ''; $('newUsername').value = ''; $('newPass').value = ''; $('newPassConfirm').value = '';
+      $('newSecurityQuestion').value = ''; $('newSecurityAnswer').value = '';
+      $('currentUserLabel').textContent = `/ logged in as ${updated.username} (manager)`;
+      updateSyncBadge();
+    }
   });
+
+  // --- staff member management (manager only) ---
+  $('addStaffBtn').addEventListener('click', () => {
+    $('stDisplayName').value = ''; $('stName').value = ''; $('stPass').value = ''; $('stPassConfirm').value = '';
+    $('staffModalError').className = 'form-note';
+    $('staffModalBackdrop').classList.remove('hidden');
+  });
+  $('staffModalCancel').addEventListener('click', () => $('staffModalBackdrop').classList.add('hidden'));
+
+  $('staffModalSave').addEventListener('click', async () => {
+    const err = $('staffModalError');
+    const displayName = $('stDisplayName').value.trim();
+    const username = $('stName').value.trim();
+    const p1 = $('stPass').value, p2 = $('stPassConfirm').value;
+    if(!displayName){ setNote(err, 'Please enter a display name.', 'err'); return; }
+    if(!username){ setNote(err, 'Please enter a username.', 'err'); return; }
+    if(p1.length < 6){ setNote(err, 'Password must be at least 6 characters.', 'err'); return; }
+    if(p1 !== p2){ setNote(err, 'Passwords do not match.', 'err'); return; }
+
+    const auth = await storageGet('admin-auth', true);
+    const staff = (await storageGet('staff-accounts', true)) || [];
+    const usernameLower = username.toLowerCase();
+    if(auth && (auth.username || '').toLowerCase() === usernameLower){
+      setNote(err, 'That username is already taken by the manager account.', 'err'); return;
+    }
+    if(staff.some(m => m.username.toLowerCase() === usernameLower)){
+      setNote(err, 'That username is already in use. Please choose another.', 'err'); return;
+    }
+
+    const salt = uid() + uid();
+    const hash = await sha256(salt + p1);
+    staff.push({ id: uid(), username, displayName, hash, salt, active: true });
+    const ok = await storageSet('staff-accounts', staff, true);
+    if(!ok){ setNote(err, 'Could not save this staff member. Please try again.', 'err'); return; }
+    $('staffModalBackdrop').classList.add('hidden');
+    updateSyncBadge();
+    await renderStaffList();
+  });
+
+  async function renderStaffList(){
+    const staff = (await storageGet('staff-accounts', true)) || [];
+    const list = $('staffAdminList');
+    if(staff.length === 0){ list.innerHTML = '<p class="empty-state">No staff members added yet.</p>'; return; }
+    list.innerHTML = '';
+    staff.forEach(m => {
+      const row = document.createElement('div'); row.className = 'dish-admin-row';
+      row.innerHTML = `
+        <div class="dish-admin-info">
+          <div class="n">${escapeHtml(m.displayName || m.username)} <span style="color:var(--driftwood); font-weight:400;">@${escapeHtml(m.username)}</span> ${m.active ? '' : '<span style="color:var(--driftwood); font-weight:400;">(inactive)</span>'}</div>
+          <div class="c">${m.active ? 'Active' : 'Access disabled'}</div>
+        </div>
+        <div class="dish-admin-actions">
+          <button class="btn btn-outline btn-small reset-staff" data-id="${m.id}" data-name="${escapeHtml(m.displayName || m.username)}">Reset Password</button>
+          <button class="btn btn-outline btn-small toggle-staff" data-id="${m.id}">${m.active ? 'Deactivate' : 'Reactivate'}</button>
+          <button class="btn btn-danger btn-small remove-staff" data-id="${m.id}">Remove</button>
+        </div>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.toggle-staff').forEach(b => b.addEventListener('click', () => toggleStaff(b.dataset.id)));
+    list.querySelectorAll('.remove-staff').forEach(b => b.addEventListener('click', () => removeStaff(b.dataset.id)));
+    list.querySelectorAll('.reset-staff').forEach(b => b.addEventListener('click', () => openStaffResetModal(b.dataset.id, b.dataset.name)));
+  }
+
+  let resettingStaffId = null;
+  function openStaffResetModal(id, name){
+    resettingStaffId = id;
+    $('staffResetName').textContent = `Resetting password for ${name}`;
+    $('stResetPass').value = ''; $('stResetPassConfirm').value = '';
+    $('staffResetError').className = 'form-note';
+    $('staffResetModalBackdrop').classList.remove('hidden');
+  }
+  $('staffResetCancel').addEventListener('click', () => $('staffResetModalBackdrop').classList.add('hidden'));
+  $('staffResetSave').addEventListener('click', async () => {
+    const err = $('staffResetError');
+    const p1 = $('stResetPass').value, p2 = $('stResetPassConfirm').value;
+    if(p1.length < 6){ setNote(err, 'Password must be at least 6 characters.', 'err'); return; }
+    if(p1 !== p2){ setNote(err, 'Passwords do not match.', 'err'); return; }
+    const staff = (await storageGet('staff-accounts', true)) || [];
+    const idx = staff.findIndex(m => m.id === resettingStaffId);
+    if(idx === -1){ setNote(err, 'Could not find this staff member.', 'err'); return; }
+    const salt = uid() + uid();
+    staff[idx].salt = salt;
+    staff[idx].hash = await sha256(salt + p1);
+    const ok = await storageSet('staff-accounts', staff, true);
+    if(!ok){ setNote(err, 'Could not reset the password. Please try again.', 'err'); return; }
+    $('staffResetModalBackdrop').classList.add('hidden');
+    updateSyncBadge();
+    await renderStaffList();
+  });
+
+  async function toggleStaff(id){
+    const staff = (await storageGet('staff-accounts', true)) || [];
+    const idx = staff.findIndex(m => m.id === id);
+    if(idx > -1){ staff[idx].active = !staff[idx].active; await storageSet('staff-accounts', staff, true); updateSyncBadge(); await renderStaffList(); }
+  }
+
+  async function removeStaff(id){
+    if(!confirm('Remove this staff member? They will no longer be able to log in.')) return;
+    const staff = (await storageGet('staff-accounts', true)) || [];
+    await storageSet('staff-accounts', staff.filter(m => m.id !== id), true);
+    updateSyncBadge();
+    await renderStaffList();
+  }
 
   document.querySelectorAll('.admin-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -729,16 +1202,25 @@
   async function initAdminDashboard(){
     if(dashboardLoaded) return;
     dashboardLoaded = true;
-    await Promise.all([renderDishAdmin(), renderReservations(), renderMessages(), fillSettingsForm()]);
+    await Promise.all([renderDishAdmin(), renderReservations(), renderMessages(), renderStaffList(), fillSettingsForm()]);
   }
 
   let editingDishId = null;
   let pendingImage = '';
 
+  let allDishesAdmin = [];
   async function renderDishAdmin(){
-    const dishes = (await storageGet('dishes', true)) || [];
+    allDishesAdmin = (await storageGet('dishes', true)) || [];
+    renderDishAdminFiltered();
+  }
+  function renderDishAdminFiltered(){
+    const q = ($('dishSearch').value || '').trim().toLowerCase();
+    const dishes = q
+      ? allDishesAdmin.filter(d => (d.name||'').toLowerCase().includes(q) || (d.category||'').toLowerCase().includes(q))
+      : allDishesAdmin;
     const list = $('dishAdminList');
-    if(dishes.length === 0){ list.innerHTML = '<p class="empty-state">No dishes yet. Add your first one.</p>'; return; }
+    if(allDishesAdmin.length === 0){ list.innerHTML = '<p class="empty-state">No dishes yet. Add your first one.</p>'; return; }
+    if(dishes.length === 0){ list.innerHTML = '<p class="empty-state">No dishes match your search.</p>'; return; }
     list.innerHTML = '';
     dishes.forEach(d => {
       const row = document.createElement('div'); row.className = 'dish-admin-row';
@@ -754,12 +1236,14 @@
     list.querySelectorAll('.edit-dish').forEach(b => b.addEventListener('click', () => openDishModal(b.dataset.id)));
     list.querySelectorAll('.del-dish').forEach(b => b.addEventListener('click', () => deleteDish(b.dataset.id)));
   }
+  $('dishSearch').addEventListener('input', renderDishAdminFiltered);
 
   async function deleteDish(id){
     if(!confirm('Delete this dish?')) return;
     const dishes = (await storageGet('dishes', true)) || [];
     const updated = dishes.filter(d => d.id !== id);
     await storageSet('dishes', updated, true);
+    updateSyncBadge();
     await renderDishAdmin();
     await loadDishesForCustomer();
   }
@@ -822,14 +1306,24 @@
     const ok = await storageSet('dishes', dishes, true);
     if(!ok){ alert('Could not save the dish. Please try again.'); return; }
     $('dishModalBackdrop').classList.add('hidden');
+    updateSyncBadge();
     await renderDishAdmin();
     await loadDishesForCustomer();
   });
 
+  let allReservationsAdmin = [];
   async function renderReservations(){
-    const list = (await storageGet('reservations', true)) || [];
+    allReservationsAdmin = (await storageGet('reservations', true)) || [];
+    renderReservationsFiltered();
+  }
+  function renderReservationsFiltered(){
+    const q = ($('reservationSearch').value || '').trim().toLowerCase();
+    const list = q
+      ? allReservationsAdmin.filter(r => [r.name, r.phone, r.date, r.time, r.notes].join(' ').toLowerCase().includes(q))
+      : allReservationsAdmin;
     const el = $('reservationsList');
-    if(list.length === 0){ el.innerHTML = '<p class="empty-state">No reservation requests yet.</p>'; return; }
+    if(allReservationsAdmin.length === 0){ el.innerHTML = '<p class="empty-state">No reservation requests yet.</p>'; return; }
+    if(list.length === 0){ el.innerHTML = '<p class="empty-state">No reservations match your search.</p>'; return; }
     let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Date</th><th>Time</th><th>Party</th><th>Phone</th><th>Notes</th></tr></thead><tbody>';
     list.forEach(r => {
       html += `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.time)}</td><td>${escapeHtml(r.party)}</td><td>${escapeHtml(r.phone)}</td><td>${escapeHtml(r.notes||'—')}</td></tr>`;
@@ -837,18 +1331,29 @@
     html += '</tbody></table>';
     el.innerHTML = html;
   }
+  $('reservationSearch').addEventListener('input', renderReservationsFiltered);
 
+  let allMessagesAdmin = [];
   async function renderMessages(){
-    const list = (await storageGet('messages', true)) || [];
+    allMessagesAdmin = (await storageGet('messages', true)) || [];
+    renderMessagesFiltered();
+  }
+  function renderMessagesFiltered(){
+    const q = ($('messageSearch').value || '').trim().toLowerCase();
+    const list = q
+      ? allMessagesAdmin.filter(m => [m.name, m.email, m.phone, m.message].join(' ').toLowerCase().includes(q))
+      : allMessagesAdmin;
     const el = $('messagesList');
-    if(list.length === 0){ el.innerHTML = '<p class="empty-state">No messages yet.</p>'; return; }
-    let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Message</th></tr></thead><tbody>';
+    if(allMessagesAdmin.length === 0){ el.innerHTML = '<p class="empty-state">No messages yet.</p>'; return; }
+    if(list.length === 0){ el.innerHTML = '<p class="empty-state">No messages match your search.</p>'; return; }
+    let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Message</th></tr></thead><tbody>';
     list.forEach(m => {
-      html += `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.email)}</td><td>${escapeHtml(m.message)}</td></tr>`;
+      html += `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.email)}</td><td>${escapeHtml(m.phone||'—')}</td><td>${escapeHtml(m.message)}</td></tr>`;
     });
     html += '</tbody></table>';
     el.innerHTML = html;
   }
+  $('messageSearch').addEventListener('input', renderMessagesFiltered);
 
   async function fillSettingsForm(){
     const info = (await storageGet('restaurant-info', true)) || DEFAULT_INFO;
@@ -870,6 +1375,7 @@
     const note = $('settingsNote');
     note.className = 'form-note show ' + (ok ? 'ok' : 'err');
     note.textContent = ok ? 'Saved. Changes are now live on the site.' : 'Could not save. Please try again.';
+    updateSyncBadge();
     if(ok) await loadInfo();
   });
 
@@ -911,6 +1417,6 @@
 
 })();
 </script>
+
 </body>
 </html>
-
